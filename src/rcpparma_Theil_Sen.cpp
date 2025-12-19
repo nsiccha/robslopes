@@ -117,7 +117,7 @@ void merge2_TS(arma::uvec& y,arma::uword left, arma::uword middle, arma::uword r
         int itemp = i + sampleInds(sampleInds_idx) - invCount;
         
         double intersection;
-        if (arma::is_finite(theta_lo) && arma::is_finite(theta_hi))
+        if (std::isfinite(theta_lo) && std::isfinite(theta_hi))
         {
           if (X(valToline(Right(j))) == X(valToline(Left(itemp)))) 
           {

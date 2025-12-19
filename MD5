@@ -1,4 +1,4 @@
-1049c02e27b1f2ab9f3d39e98306e7f9 *DESCRIPTION
+4a8c63842d69d1021dcdfe9efc210919 *DESCRIPTION
 54db8a2377f6d10874095b38f293ce87 *NAMESPACE
 360f11fe8d8b8ffebbade9d662027ba9 *R/PassingBablok.R
 4d7dfb153e87b168011585821bf41266 *R/RcppExports.R
@@ -11,12 +11,12 @@ e85867ab3b4bb9cc51867c3c20eb2df1 *man/PassingBablok.Rd
 505bff6e0ecf5d4ec0656f337cfc102f *man/TheilSen.Rd
 85208db18a54a98d12e8eb3bf36dea5c *man/robslope.Rd
 01f1dbf9e72fc595e312262abb59933a *man/robslopefit.Rd
-380450d663480f72ab67aa89f6bd0238 *src/HelpFunctions.cpp
+b6572285d2562b0ca5111631390d8c03 *src/HelpFunctions.cpp
 704ce8cff43e0591e35765b2f4efcade *src/HelpFunctions.h
 98723a243f78d2766a746b4ff3321688 *src/Makevars
 a4993950018167669c161feea1731fde *src/Makevars.win
 9a95ec35010796416f022f6c945db6a8 *src/RcppExports.cpp
 122700b9c934b5f39f8cdafd6f4571bf *src/countIndividualInversions.cpp
-42f482d4d7c8d31c76eaf3762ba50f11 *src/rcpparma_Passing_Bablok.cpp
-3c931ce65709b549775c954250ec2ddc *src/rcpparma_Theil_Sen.cpp
-387f6affbcd472a3eddac2b47c71b02d *src/rcpparma_repeated_median.cpp
+84eafd0ca0ea4b63dfb750cd58989de6 *src/rcpparma_Passing_Bablok.cpp
+ffabf2591af649ad8d8561f8f89e9e08 *src/rcpparma_Theil_Sen.cpp
+93e3ed37c70d2773596c9ef8e02a2139 *src/rcpparma_repeated_median.cpp

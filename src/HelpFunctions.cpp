@@ -93,7 +93,7 @@ arma::umat getInterPerm(const arma::vec& X, const arma::vec& Y,
   arma::vec int_lo, int_hi, TB_lo, TB_hi;
   
   
-  if (!arma::is_finite(theta_lo))
+  if (!std::isfinite(theta_lo))
   {
     int_lo = -X;
     TB_lo = -Y;
@@ -108,7 +108,7 @@ arma::umat getInterPerm(const arma::vec& X, const arma::vec& Y,
   if (open == 0)
   {
     result = arma::umat(X.size(), 3);
-    if (!arma::is_finite(theta_hi))
+    if (!std::isfinite(theta_hi))
     {
       int_hi = X;
       TB_hi = Y;
@@ -123,7 +123,7 @@ arma::umat getInterPerm(const arma::vec& X, const arma::vec& Y,
   else
   { //open == 1
     result = arma::umat(X.size(), 4);
-    if (!arma::is_finite(theta_hi))
+    if (!std::isfinite(theta_hi))
     { 
       int_hi = X;
       TB_hi = -Y;
