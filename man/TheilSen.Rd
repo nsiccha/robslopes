@@ -30,6 +30,7 @@ Whether or not to print out the progress of the algorithm. Defaults to \code{TRU
 \details{
 Given two input vectors \code{x} and \code{y} of length \eqn{n}, the Theil-Sen estimator is computed as \eqn{med_{ij} (y_i - y_j)/(x_i-x_j)}.  By default, the median in this experssion is the upper median, defined as \eqn{\lfloor (n +2) / 2 \rfloor}. 
 By changing \code{alpha}, other order statistics of the slopes can be computed.
+Intersection ordering and tie decisions use exact rational arithmetic on the stored finite input coordinates. The selected slope is converted to double precision on return. This can differ from pairwise double arithmetic when rounding creates or removes ties. Final enumeration is limited to at most 20 times the number of observations.
 }
 \value{
 A list with elements:
