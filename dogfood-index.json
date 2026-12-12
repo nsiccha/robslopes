@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "prepared_at": "2026-12-12T21:39:34Z",
+  "line": {
+    "repo": "nsiccha/robslopes",
+    "ref": "dogfood",
+    "sha": "d1d8e5965f5f6e2d3850da860e65577128a81169"
+  },
+  "upstream": {
+    "repo": "cran/robslopes",
+    "ref": "master",
+    "sha": "1e7d725ecfef38bc54cc9fde504927bd512eb766"
+  },
+  "problems": [
+    {
+      "id": "slope-ranks",
+      "title": "Select slope ranks exactly near floating-point ties",
+      "summary": "Rounded comparisons can put close slopes on the wrong side of a rank boundary. Exact geometric comparisons and bounded enumeration protect the selection step.",
+      "role": "fix",
+      "upstream_refs": [],
+      "draft": {
+        "title": "TheilSen() loses accuracy when x and y carry a large common offset, and its result then depends on the random seed",
+        "body": "This is a report for the package maintainer. The CRAN mirror on GitHub is read-only and the package lists no bug tracker, so it would go by e-mail.\n\n### What happens\n\nFor data near the origin, `TheilSen()` in robslopes 1.1.4 returns the upper median of the pairwise slopes to within one unit in the last place. When `x` and `y` carry a large common offset, the result drifts away from that value, is in general not one of the pairwise slopes any more, and differs from seed to seed.\n\n```r\nlibrary(robslopes)\n\nts_exact <- function(x, y) {            # upper median of all pairwise slopes, O(n^2)\n  ij <- combn(length(x), 2)\n  s <- sort((y[ij[2, ]] - y[ij[1, ]]) / (x[ij[2, ]] - x[ij[1, ]]))\n  s[floor((length(s) + 2) / 2)]\n}\n\nset.seed(1)\nx <- as.numeric(1:120)\ny <- 2 * x + rnorm(120)\nfor (shift in c(0, 1e6, 1e9, 1e12)) for (centre in c(FALSE, TRUE)) {\n  xs <- x + shift; ys <- y + 2 * shift; ref <- ts_exact(xs, ys)\n  xa <- if (centre) xs - xs[1] else xs; ya <- if (centre) ys - ys[1] else ys\n  vals <- sapply(1:20, function(k) { set.seed(k); TheilSen(xa, ya, verbose = FALSE)$slope })\n  cat(sprintf(\"shift %-6g centred %-5s distinct %2d  max |diff| %.3e\\n\",\n              shift, centre, length(unique(vals)), max(abs(vals - ref))))\n}\n```\n\nOutput with robslopes 1.1.4, R 4.5.2, Linux x86_64:\n\n```\nshift 0      centred FALSE distinct  2  max |diff| 2.220e-16\nshift 0      centred TRUE  distinct  2  max |diff| 2.220e-16\nshift 1e+06  centred FALSE distinct 20  max |diff| 2.933e-12\nshift 1e+06  centred TRUE  distinct  2  max |diff| 2.220e-16\nshift 1e+09  centred FALSE distinct 20  max |diff| 3.113e-09\nshift 1e+09  centred TRUE  distinct  2  max |diff| 2.220e-16\nshift 1e+12  centred FALSE distinct 20  max |diff| 2.352e-06\nshift 1e+12  centred TRUE  distinct  2  max |diff| 2.220e-16\n```\n\nSo with an offset of `1e9` (for example time stamps in seconds as `x`) twenty seeds give twenty different slopes, off by up to 3e-9, and at `1e12` by up to 2e-6. Subtracting one data point from `x` and `y` before the call restores agreement to the last bit. The brute-force reference is unaffected by the offset because differences of nearby doubles are exact.\n\n### Where it comes from\n\nIn `src/rcpparma_Theil_Sen.cpp`, once both interval bounds are finite, a sampled intersection is computed by interpolating between the bounds:\n\n```cpp\ndouble delta_lo = (theta_lo * X(j) - Y(j)) - (theta_lo * X(i) - Y(i));\ndouble delta_hi = (theta_hi * X(j) - Y(j)) - (theta_hi * X(i) - Y(i));\nintersection = theta_lo + delta_lo / (delta_lo - delta_hi) * (theta_hi - theta_lo);\n```\n\n(indices abbreviated). Each `theta * X - Y` subtracts two numbers of the size of the offset, so most of the significant digits cancel before the two lines are compared. The value that is finally returned comes from this formula, and it depends on the bounds that the random contraction happened to reach, hence the dependence on the seed. With infinite bounds the code uses `(Y(j) - Y(i)) / (X(j) - X(i))`, which does not have this problem.\n\n### Possible fixes\n\n- Centre `x` and `y` inside `TheilSen()` (subtract a data point or the medians) before calling the C++ routine. The table above shows that this is enough for the offset problem.\n- Return `(Y(j) - Y(i)) / (X(j) - X(i))` for the selected pair, so the result is always one of the pairwise slopes and no longer depends on the seed in the last bit.\n\n### A second, separate observation\n\nOn exactly collinear data the contraction stops immediately and the function enumerates all pairs (\"Contraction bounds form a singleton. Switching to brute-force enumeration\"). `TheilSen(1:n, 2 * (1:n) + 1)` took 0.05 s, 0.23 s and 0.83 s for n = 2048, 4096 and 8192, which is quadratic growth on an input whose answer is known after one pass.\n\n### Reference implementation\n\nA variant that does the comparisons in exact rational arithmetic and bounds the final enumeration is in [this commit](https://github.com/nsiccha/robslopes/commit/d1d8e5965f5f6e2d3850da860e65577128a81169). It passes 590 checks against an independent rational-arithmetic reference, including permuted, translated, duplicated and nearly tied inputs. It adds Boost headers as a build dependency, which is more than the package needs, so it is offered as a reference for the expected results rather than as a patch.\n",
+        "prepared_at": "2026-12-12T21:13:22Z"
+      },
+      "fix": {
+        "originals": [
+          "d1d8e5965f5f6e2d3850da860e65577128a81169"
+        ],
+        "commits": []
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "d1d8e5965f5f6e2d3850da860e65577128a81169",
+          "tests": [
+            "Exact rank regression fixtures"
+          ],
+          "result": "passed",
+          "detail": "590 checks passed. The source package also reported a checksum warning."
+        }
+      ]
+    }
+  ]
+}
